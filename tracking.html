@@ -10,7 +10,7 @@
     <meta name="description" content="Personal tracking dashboard for coding progress and activity.">
 
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/styles.css">
@@ -338,6 +338,119 @@
                 grid-template-columns: 1fr;
             }
         }
+
+        .cf-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+            gap: 1.2rem;
+        }
+
+        .cf-rank-dot {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: conic-gradient(#ff8c00, #fbbf24, #ff8c00);
+            box-shadow: inset 0 0 0 6px rgba(255, 255, 255, 0.35);
+        }
+
+        .cf-handle { color: #ff8c00; }
+
+        .cf-rank-badge {
+            color: #7c2d12 !important;
+            background: #ffedd5 !important;
+            border-color: rgba(255, 140, 0, 0.45) !important;
+        }
+
+        .cf-chart-wrap {
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 0.5rem;
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        html[data-theme="dark"] .cf-chart-wrap { background: rgba(11, 18, 32, 0.7); }
+
+        #cf-chart { display: block; width: 100%; height: 150px; }
+
+        .cf-delta-up { color: #16a34a; }
+        .cf-delta-down { color: #dc2626; }
+        html[data-theme="dark"] .cf-delta-up { color: #4ade80; }
+        html[data-theme="dark"] .cf-delta-down { color: #f87171; }
+
+        @media (max-width: 820px) {
+            .cf-layout { grid-template-columns: 1fr; }
+        }
+
+        .gh-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+            gap: 1.2rem;
+        }
+
+        .gh-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+        a.gh-repo-name { color: var(--text-primary); }
+        a.gh-repo-name:hover { color: var(--accent-blue); }
+
+        .gh-heatmap {
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 0.7rem 0.8rem;
+            background: rgba(255, 255, 255, 0.5);
+            overflow-x: auto;
+        }
+
+        html[data-theme="dark"] .gh-heatmap { background: rgba(11, 18, 32, 0.7); }
+
+        .gh-heatmap svg { display: block; width: 100%; min-width: 640px; height: auto; }
+
+        .gh-hm-label { font-size: 9px; fill: var(--text-muted); font-family: var(--font-main); }
+
+        .gh-hm-cell.lvl-0, .gh-hm-swatch.lvl-0 { fill: rgba(148, 163, 184, 0.22); background: rgba(148, 163, 184, 0.22); }
+        .gh-hm-cell.lvl-1, .gh-hm-swatch.lvl-1 { fill: #9be9f5; background: #9be9f5; }
+        .gh-hm-cell.lvl-2, .gh-hm-swatch.lvl-2 { fill: #38bdf8; background: #38bdf8; }
+        .gh-hm-cell.lvl-3, .gh-hm-swatch.lvl-3 { fill: #0284c7; background: #0284c7; }
+        .gh-hm-cell.lvl-4, .gh-hm-swatch.lvl-4 { fill: #0d9488; background: #0d9488; }
+
+        html[data-theme="dark"] .gh-hm-cell.lvl-1, html[data-theme="dark"] .gh-hm-swatch.lvl-1 { fill: #0c4a6e; background: #0c4a6e; }
+        html[data-theme="dark"] .gh-hm-cell.lvl-2, html[data-theme="dark"] .gh-hm-swatch.lvl-2 { fill: #0369a1; background: #0369a1; }
+        html[data-theme="dark"] .gh-hm-cell.lvl-3, html[data-theme="dark"] .gh-hm-swatch.lvl-3 { fill: #0ea5e9; background: #0ea5e9; }
+        html[data-theme="dark"] .gh-hm-cell.lvl-4, html[data-theme="dark"] .gh-hm-swatch.lvl-4 { fill: #5eead4; background: #5eead4; }
+
+        .gh-heatmap-legend {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 3px;
+            margin-top: 0.45rem;
+            color: var(--text-muted);
+            font-size: 0.76rem;
+        }
+
+        .gh-hm-swatch { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+
+        /* Codeforces sits in a half-width card now */
+        #codeforces-card .cf-layout { grid-template-columns: 1fr; gap: 0.6rem; }
+
+        @media (max-width: 820px) {
+            .gh-layout { grid-template-columns: 1fr; }
+            .gh-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        .lc-handle { color: #ffa116; }
+
+        .lc-badge {
+            color: #713f12 !important;
+            background: #fef3c7 !important;
+            border-color: rgba(255, 161, 22, 0.5) !important;
+        }
+
+        #lc-chart { display: block; width: 100%; height: 150px; }
+        .lc-area { fill: rgba(255, 161, 22, 0.14); }
+        .lc-threshold { stroke: var(--text-muted); stroke-dasharray: 4 4; opacity: 0.5; }
+        .lc-threshold-label { font-size: 11px; fill: var(--text-muted); font-family: var(--font-main); }
+
+        /* Keep the two side-by-side cards' sections aligned */
+        #codeforces-card, #leetcode-card { display: flex; flex-direction: column; }
     </style>
 </head>
 
@@ -346,7 +459,7 @@
     <nav class="navbar">
         <div class="nav-container">
             <a href="./" class="logo text-gradient" style="display: flex; align-items: center; gap: 0.8rem;">
-                <img src="images/me.png" alt="E-Ro"
+                <img src="images/me-160.png" alt="E-Ro"
                     style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover;"
                     onerror="this.style.display='none'">
                 <span style="font-size: 1.1rem; text-transform: none; letter-spacing: 0;">E-Ro Nguyen</span>
@@ -379,55 +492,144 @@
             <div class="tracking-header" style="margin-top: 2rem;">
                 <h1 class="text-gradient">Tracking</h1>
                 <p style="color: var(--text-muted); max-width: 760px; margin: 1rem auto 0;">
-                    Progress dashboard for coding practice and open-source activity.
+                    Progress dashboard for competitive programming, coding practice and open-source activity.
                 </p>
             </div>
 
             <div class="tracking-grid">
-                <article class="tracking-card">
-                    <h2 class="tracking-title"><i class="fas fa-code text-teal"></i> LeetCode</h2>
-                    <p class="tracking-meta" id="leetcode-status">Embedded LeetCode profile card.</p>
-                    <div class="leetcode-card-wrap">
-                        <img id="leetcode-card-image" src="https://leetcard.jacoblin.cool/nero1905?theme=dark&font=Karma" alt="LeetCode card for nero1905">
-                    </div>
-                    <div class="tracking-actions">
-                        <a class="tracking-link" id="lc-profile-link" href="https://leetcode.com/u/nero1905/" target="_blank" rel="noreferrer"><i class="fas fa-arrow-up-right-from-square"></i> Open LeetCode</a>
+                <article class="tracking-card" id="codeforces-card" data-cf-handle="N.E.R.O">
+                    <h2 class="tracking-title"><i class="fas fa-chart-column text-teal"></i> Codeforces</h2>
+                    <p class="tracking-meta" id="cf-status">Live rating from the Codeforces API.</p>
+                    <div class="cf-layout">
+                        <div>
+                            <div class="gh-spotlight">
+                                <span class="cf-rank-dot" aria-hidden="true"></span>
+                                <div>
+                                    <div class="gh-title-row">
+                                        <span class="gh-name cf-handle">N.E.R.O</span>
+                                        <span class="gh-badge cf-rank-badge" id="cf-rank">Master</span>
+                                    </div>
+                                    <div class="gh-meta-line">Competitive programming · ICPC</div>
+                                </div>
+                            </div>
+                            <div class="tracking-kpis cf-kpis">
+                                <div class="kpi"><span class="kpi-label">Rating</span><span class="kpi-value" id="cf-rating">2113</span></div>
+                                <div class="kpi"><span class="kpi-label">Max Rating</span><span class="kpi-value" id="cf-max">2282</span></div>
+                                <div class="kpi"><span class="kpi-label">Contests</span><span class="kpi-value" id="cf-contests">--</span></div>
+                            </div>
+                            <div class="tracking-actions">
+                                <a class="tracking-link" href="https://codeforces.com/profile/N.E.R.O" target="_blank" rel="noreferrer"><i class="fas fa-arrow-up-right-from-square"></i> Open Codeforces</a>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="gh-recent-title">Rating history</div>
+                            <div class="cf-chart-wrap">
+                                <svg id="cf-chart" viewBox="0 0 600 160" preserveAspectRatio="none" role="img" aria-label="Codeforces rating history"></svg>
+                            </div>
+                            <div class="gh-recent-title" style="margin-top:0.8rem;">Recent contests</div>
+                            <ul class="gh-repo-list" id="cf-recent">
+                                <li class="gh-repo-item"><span class="gh-repo-name">Loading...</span><span class="gh-repo-count">--</span></li>
+                            </ul>
+                        </div>
                     </div>
                 </article>
 
-                <article class="tracking-card">
-                    <h2 class="tracking-title"><i class="fab fa-github text-teal"></i> GitHub Commits (still developing) </h2>
-                    <p class="tracking-meta" id="github-status">Loading live stats...</p>
+                <article class="tracking-card" id="leetcode-card">
+                    <h2 class="tracking-title"><i class="fas fa-code text-teal"></i> LeetCode</h2>
+                    <p class="tracking-meta" id="leetcode-status">Loading live stats...</p>
                     <div class="gh-spotlight">
-                        <img class="gh-avatar" id="gh-avatar" src="images/me.png" alt="GitHub avatar">
+                        <img class="gh-avatar" id="lc-avatar" src="images/me-160.png" alt="LeetCode avatar">
                         <div>
                             <div class="gh-title-row">
-                                <span class="gh-name" id="gh-name">@nero1342</span>
-                                <span class="gh-badge" id="gh-language">Language: --</span>
+                                <span class="gh-name lc-handle">nero1905</span>
+                                <span class="gh-badge lc-badge" id="lc-badge">Guardian</span>
                             </div>
-                            <div class="gh-meta-line"><span id="gh-followers">--</span> followers · <span id="gh-following">--</span> following</div>
+                            <div class="gh-meta-line"><span id="lc-top">Top 0.38%</span> · <span id="lc-contest-rank">Contest rank #3,207</span></div>
                         </div>
                     </div>
                     <div class="tracking-kpis">
-                        <div class="kpi"><span class="kpi-label">Commits (30d)</span><span class="kpi-value" id="gh-commits-30">--</span></div>
-                        <div class="kpi"><span class="kpi-label">Active Repos</span><span class="kpi-value" id="gh-active-repos">--</span></div>
-                        <div class="kpi"><span class="kpi-label">Public Repos</span><span class="kpi-value" id="gh-public-repos">--</span></div>
+                        <div class="kpi"><span class="kpi-label">Contest Rating</span><span class="kpi-value" id="lc-rating">2,370</span></div>
+                        <div class="kpi"><span class="kpi-label">Solved</span><span class="kpi-value" id="lc-solved">254</span></div>
+                        <div class="kpi"><span class="kpi-label">Contests</span><span class="kpi-value" id="lc-contests">11</span></div>
                     </div>
                     <div class="tracking-bars">
                         <div class="bar-row">
                             <div class="bar-main">
-                                <div class="bar-label"><span>Daily commit pace</span><span id="gh-pace-label">-- / day</span></div>
-                                <div class="bar-track"><div class="bar-fill gh" id="gh-pace-bar"></div></div>
+                                <div class="bar-label"><span>Easy</span><span id="lc-easy-label">47</span></div>
+                                <div class="bar-track"><div class="bar-fill easy" id="lc-easy-bar"></div></div>
                             </div>
-                            <span class="bar-value" id="gh-pace-pct">--%</span>
+                            <span class="bar-value" id="lc-easy-pct">--</span>
+                        </div>
+                        <div class="bar-row">
+                            <div class="bar-main">
+                                <div class="bar-label"><span>Medium</span><span id="lc-medium-label">140</span></div>
+                                <div class="bar-track"><div class="bar-fill medium" id="lc-medium-bar"></div></div>
+                            </div>
+                            <span class="bar-value" id="lc-medium-pct">--</span>
+                        </div>
+                        <div class="bar-row">
+                            <div class="bar-main">
+                                <div class="bar-label"><span>Hard</span><span id="lc-hard-label">67</span></div>
+                                <div class="bar-track"><div class="bar-fill hard" id="lc-hard-bar"></div></div>
+                            </div>
+                            <span class="bar-value" id="lc-hard-pct">--</span>
                         </div>
                     </div>
-                    <div class="gh-recent">
-                        <div class="gh-recent-title">Most active repositories (30d)</div>
-                        <ul class="gh-repo-list" id="gh-repo-list">
-                            <li class="gh-repo-item"><span class="gh-repo-name">Loading...</span><span class="gh-repo-count">--</span></li>
-                        </ul>
+                    <p class="tracking-updated" style="margin-top:0.4rem;"><span id="lc-acceptance">--</span> · <span id="lc-global-rank">Problem-solving rank --</span></p>
+                    <div class="tracking-actions">
+                        <a class="tracking-link" id="lc-profile-link" href="https://leetcode.com/u/nero1905/" target="_blank" rel="noreferrer"><i class="fas fa-arrow-up-right-from-square"></i> Open LeetCode</a>
                     </div>
+                    <div class="gh-recent-title" style="margin-top:0.9rem;">Contest rating history</div>
+                    <div class="cf-chart-wrap">
+                        <svg id="lc-chart" viewBox="0 0 600 160" preserveAspectRatio="none" role="img" aria-label="LeetCode contest rating history"></svg>
+                    </div>
+                    <div class="gh-recent-title" style="margin-top:0.8rem;">Recent contests</div>
+                    <ul class="gh-repo-list" id="lc-recent">
+                        <li class="gh-repo-item"><span class="gh-repo-name">Loading...</span><span class="gh-repo-count">--</span></li>
+                    </ul>
+                </article>
+
+                <article class="tracking-card tracking-card-wide" id="github-card">
+                    <h2 class="tracking-title"><i class="fab fa-github text-teal"></i> GitHub</h2>
+                    <p class="tracking-meta" id="github-status">Loading live stats...</p>
+                    <div class="gh-layout">
+                        <div>
+                            <div class="gh-spotlight">
+                                <img class="gh-avatar" id="gh-avatar" src="images/me-160.png" alt="GitHub avatar">
+                                <div>
+                                    <div class="gh-title-row">
+                                        <span class="gh-name" id="gh-name">@nero1342</span>
+                                        <span class="gh-badge" id="gh-language">--</span>
+                                    </div>
+                                    <div class="gh-meta-line"><span id="gh-followers">--</span> followers · <span id="gh-following">--</span> following</div>
+                                </div>
+                            </div>
+                            <div class="tracking-kpis gh-kpis">
+                                <div class="kpi"><span class="kpi-label">Commits (30d)</span><span class="kpi-value" id="gh-commits-30">--</span></div>
+                                <div class="kpi"><span class="kpi-label">Active Repos</span><span class="kpi-value" id="gh-active-repos">--</span></div>
+                                <div class="kpi"><span class="kpi-label">Contributions (1y)</span><span class="kpi-value" id="gh-contrib-year">--</span></div>
+                                <div class="kpi"><span class="kpi-label">Public Repos</span><span class="kpi-value" id="gh-public-repos">--</span></div>
+                            </div>
+                            <div class="tracking-bars">
+                                <div class="bar-row">
+                                    <div class="bar-main">
+                                        <div class="bar-label"><span>Daily commit pace</span><span id="gh-pace-label">-- / day</span></div>
+                                        <div class="bar-track"><div class="bar-fill gh" id="gh-pace-bar"></div></div>
+                                    </div>
+                                    <span class="bar-value" id="gh-pace-pct">--%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="gh-recent" style="margin-top:0;">
+                            <div class="gh-recent-title">Most active repositories (30d)</div>
+                            <ul class="gh-repo-list" id="gh-repo-list">
+                                <li class="gh-repo-item"><span class="gh-repo-name">Loading...</span><span class="gh-repo-count">--</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="gh-recent-title" style="margin-top:1rem;">Contributions in the last year</div>
+                    <div class="gh-heatmap" id="gh-heatmap"><p class="tracking-note">Loading contribution calendar...</p></div>
+                    <div class="gh-heatmap-legend">Less <span class="gh-hm-swatch lvl-0"></span><span class="gh-hm-swatch lvl-1"></span><span class="gh-hm-swatch lvl-2"></span><span class="gh-hm-swatch lvl-3"></span><span class="gh-hm-swatch lvl-4"></span> More</div>
                     <div class="tracking-actions">
                         <a class="tracking-link" id="gh-profile-link" href="https://github.com/nero1342" target="_blank" rel="noreferrer"><i class="fas fa-arrow-up-right-from-square"></i> Open GitHub</a>
                     </div>
@@ -453,6 +655,79 @@
     </footer>
 
     <script src="js/app.js"></script>
+    <script>
+    (function () {
+        const card = document.getElementById('codeforces-card');
+        if (!card) return;
+        const handle = card.dataset.cfHandle;
+        const status = document.getElementById('cf-status');
+        const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        const title = (s) => s ? s.replace(/\b\w/g, c => c.toUpperCase()) : s;
+
+        // Codeforces rating bands for the chart background
+        const bands = [
+            [0, 1200, '#cccccc'], [1200, 1400, '#77ff77'], [1400, 1600, '#77ddbb'],
+            [1600, 1900, '#aaaaff'], [1900, 2100, '#ff88ff'], [2100, 2300, '#ffcc88'],
+            [2300, 2400, '#ffbb55'], [2400, 2600, '#ff7777'], [2600, 9999, '#ff3333']
+        ];
+
+        function drawChart(history) {
+            const svg = document.getElementById('cf-chart');
+            if (!svg || history.length < 2) return;
+            const W = 600, H = 160, pad = 6;
+            const ratings = history.map(h => h.newRating);
+            const lo = Math.max(0, Math.floor((Math.min(...ratings) - 100) / 100) * 100);
+            const hi = Math.ceil((Math.max(...ratings) + 100) / 100) * 100;
+            const y = r => H - pad - ((r - lo) / (hi - lo)) * (H - 2 * pad);
+            const x = i => pad + (i / (history.length - 1)) * (W - 2 * pad);
+            let out = '';
+            bands.forEach(([a, b, c]) => {
+                if (b <= lo || a >= hi) return;
+                const top = y(Math.min(b, hi)), bot = y(Math.max(a, lo));
+                out += `<rect x="0" y="${top}" width="${W}" height="${bot - top}" fill="${c}" opacity="0.22"/>`;
+            });
+            const pts = history.map((h, i) => `${x(i).toFixed(1)},${y(h.newRating).toFixed(1)}`).join(' ');
+            out += `<polyline points="${pts}" fill="none" stroke="#f59e0b" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+            const maxI = ratings.indexOf(Math.max(...ratings));
+            out += `<circle cx="${x(maxI)}" cy="${y(ratings[maxI])}" r="3.5" fill="#ea580c"/>`;
+            svg.innerHTML = out;
+        }
+
+        Promise.all([
+            fetch(`https://codeforces.com/api/user.info?handles=${encodeURIComponent(handle)}`).then(r => r.json()),
+            fetch(`https://codeforces.com/api/user.rating?handle=${encodeURIComponent(handle)}`).then(r => r.json())
+        ]).then(([info, rating]) => {
+            if (info.status !== 'OK' || rating.status !== 'OK') throw new Error('API error');
+            const u = info.result[0];
+            const hist = rating.result;
+            set('cf-rating', u.rating ?? '--');
+            set('cf-max', u.maxRating ?? '--');
+            set('cf-rank', title(u.rank) || '--');
+            set('cf-contests', hist.length);
+            drawChart(hist);
+            const list = document.getElementById('cf-recent');
+            list.innerHTML = '';
+            hist.slice(-4).reverse().forEach(c => {
+                const d = c.newRating - c.oldRating;
+                const li = document.createElement('li');
+                li.className = 'gh-repo-item';
+                const name = document.createElement('span');
+                name.className = 'gh-repo-name';
+                name.textContent = c.contestName;
+                name.title = `${c.contestName} · rank ${c.rank}`;
+                const val = document.createElement('span');
+                val.className = 'gh-repo-count ' + (d >= 0 ? 'cf-delta-up' : 'cf-delta-down');
+                val.textContent = (d >= 0 ? '+' : '') + d;
+                li.append(name, val);
+                list.appendChild(li);
+            });
+            status.textContent = `Live rating from the Codeforces API · ${hist.length} rated contests.`;
+        }).catch(() => {
+            status.textContent = 'Could not reach Codeforces right now; showing saved numbers.';
+            document.getElementById('cf-recent').innerHTML = '<li class="gh-repo-item"><span class="gh-repo-name">Open the profile for contest history</span><span class="gh-repo-count">—</span></li>';
+        });
+    })();
+    </script>
 
 </body>
 

@@ -369,7 +369,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const typeWriterElement = document.querySelector('.typewriter-text');
     if (typeWriterElement) {
         const phrases = [
-            "Incoming Research Scientist Intern @ Adobe",
+            "World Action Models & Robot Learning",
             "CS Ph.D. Student @ Stony Brook University",
             "Vision & Robotics Researcher",
         ];
@@ -462,12 +462,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? 'Loading live visitor globe...'
                 : 'Loading live global visitor map...';
             mapContainer.innerHTML = '';
+            const mapWidth = Math.max(280, Math.min(900, Math.round(mapContainer.clientWidth || 900)));
             const script = document.createElement('script');
             script.id = isGlobe ? 'mmvst_globe' : 'mapmyvisitors';
             script.async = true;
             script.src = isGlobe
                 ? `https://mapmyvisitors.com/globe.js?d=${encodeURIComponent(clustrToken)}`
-                :`https://mapmyvisitors.com/map.js?d=${encodeURIComponent(clustrToken)}&cl=ffffff&w=900&t=tt&co=0b1220&ct=ffffff&cmo=3acc3a&cmn=ff5353`;
+                :`https://mapmyvisitors.com/map.js?d=${encodeURIComponent(clustrToken)}&cl=ffffff&w=${mapWidth}&t=tt&co=0b1220&ct=ffffff&cmo=3acc3a&cmn=ff5353`;
                 // : : 
                 // `https://cdn.mapmyvisitors.com/map_v2.js?cl=ffffff&w=900&t=tt&d=${encodeURIComponent(clustrToken)}&co=0b1220&ct=ffffff&cmo=3acc3a&cmn=ff5353`;
 
@@ -489,6 +490,7 @@ document.addEventListener('DOMContentLoaded', () => {
             };
 
             mapContainer.appendChild(script);
+
         } catch (error) {
             statusEl.textContent = isGlobe
                 ? 'Could not initialize visitor globe.'
@@ -540,212 +542,260 @@ document.addEventListener('DOMContentLoaded', () => {
         const initGitHubTracking = async () => {
             const ghProfileLink = document.getElementById('gh-profile-link');
             if (ghProfileLink) ghProfileLink.href = `https://github.com/${githubUser}`;
+            updateText('gh-name', `@${githubUser}`);
 
-            try {
-                const [profile, events, repos] = await Promise.all([
-                    fetchJSON(`https://api.github.com/users/${githubUser}`),
-                    fetchJSON(`https://api.github.com/users/${githubUser}/events/public?per_page=100`),
-                    fetchJSON(`https://api.github.com/users/${githubUser}/repos?per_page=100&sort=updated`)
-                ]);
+            // GitHub's public events feed no longer lists commits, so commit
+            // numbers come from the commit search API instead.
+            const sinceDate = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+            const searchUrl = `https://api.github.com/search/commits?q=author:${encodeURIComponent(githubUser)}+author-date:%3E%3D${sinceDate}&sort=author-date&order=desc&per_page=100`;
 
-                const now = Date.now();
-                const thirtyDaysAgo = now - (30 * 24 * 60 * 60 * 1000);
-                const recentEvents = Array.isArray(events)
-                    ? events.filter((event) => new Date(event.created_at).getTime() >= thirtyDaysAgo)
-                    : [];
+            const [profileRes, reposRes, commitsRes, calendarRes] = await Promise.allSettled([
+                fetchJSON(`https://api.github.com/users/${githubUser}`),
+                fetchJSON(`https://api.github.com/users/${githubUser}/repos?per_page=100&sort=updated`),
+                fetchJSON(searchUrl),
+                fetchJSON(`https://github-contributions-api.jogruber.de/v4/${githubUser}?y=last`)
+            ]);
+            const ok = (r) => r.status === 'fulfilled' ? r.value : null;
+            const profile = ok(profileRes);
+            const repos = ok(reposRes);
+            const commits = ok(commitsRes);
+            const calendar = ok(calendarRes);
 
-                let commitCount30 = 0;
-                const activeRepoSet = new Set();
-                const repoCommitMap = new Map();
+            if (!profile && !commits && !calendar) {
+                updateText('github-status', 'Live data unavailable right now.');
+                ['gh-commits-30', 'gh-active-repos', 'gh-public-repos', 'gh-contrib-year', 'gh-followers', 'gh-following'].forEach((id) => updateText(id, '--'));
+                const repoListEl = document.getElementById('gh-repo-list');
+                if (repoListEl) repoListEl.innerHTML = '<li class="gh-repo-item"><span class="gh-repo-name">Could not load repositories</span><span class="gh-repo-count">--</span></li>';
+                return;
+            }
 
-                recentEvents.forEach((event) => {
-                    if (event.type !== 'PushEvent') return;
-                    const repoName = event.repo && event.repo.name ? event.repo.name : '';
-                    activeRepoSet.add(repoName);
-                    const commits = (event.payload && Array.isArray(event.payload.commits))
-                        ? event.payload.commits.length
-                        : 0;
-                    commitCount30 += commits;
-                    if (repoName) {
-                        repoCommitMap.set(repoName, (repoCommitMap.get(repoName) || 0) + commits);
-                    }
-                });
-
-                updateText('gh-commits-30', String(commitCount30));
-                updateText('gh-active-repos', String(Array.from(activeRepoSet).filter(Boolean).length));
-                const publicRepos = (profile && profile.public_repos != null) ? profile.public_repos : '--';
-                updateText('gh-public-repos', String(publicRepos));
-                updateText('github-status', `Live data for @${githubUser}`);
-                updateText('gh-name', `@${githubUser}`);
-                updateText('gh-followers', formatNumber(profile && profile.followers != null ? profile.followers : '--'));
-                updateText('gh-following', formatNumber(profile && profile.following != null ? profile.following : '--'));
+            // Profile
+            if (profile) {
+                updateText('gh-public-repos', formatNumber(profile.public_repos));
+                updateText('gh-followers', formatNumber(profile.followers));
+                updateText('gh-following', formatNumber(profile.following));
                 const avatarEl = document.getElementById('gh-avatar');
-                if (avatarEl && profile && profile.avatar_url) avatarEl.src = profile.avatar_url;
+                if (avatarEl && profile.avatar_url) avatarEl.src = profile.avatar_url;
+            }
 
+            // Top language across public repos
+            if (Array.isArray(repos)) {
                 const languageCount = {};
-                if (Array.isArray(repos)) {
-                    repos.forEach((repo) => {
-                        const lang = repo && repo.language ? repo.language : null;
-                        if (!lang) return;
-                        languageCount[lang] = (languageCount[lang] || 0) + 1;
-                    });
-                }
+                repos.forEach((repo) => {
+                    if (repo && repo.language) languageCount[repo.language] = (languageCount[repo.language] || 0) + 1;
+                });
                 const topLanguage = Object.entries(languageCount).sort((a, b) => b[1] - a[1])[0];
-                updateText('gh-language', topLanguage ? `Language: ${topLanguage[0]}` : 'Language: --');
+                updateText('gh-language', topLanguage ? topLanguage[0] : '--');
+            }
 
-                const dailyPace = commitCount30 / 30;
+            // Commits in the last 30 days, and per repository
+            if (commits && Array.isArray(commits.items)) {
+                const total = asNumber(commits.total_count);
+                const repoCommitMap = new Map();
+                commits.items.forEach((item) => {
+                    const name = item.repository && item.repository.full_name;
+                    if (name) repoCommitMap.set(name, (repoCommitMap.get(name) || 0) + 1);
+                });
+                updateText('gh-commits-30', formatNumber(total));
+                updateText('gh-active-repos', String(repoCommitMap.size));
+
+                const dailyPace = total / 30;
                 const pacePercent = Math.min(100, (dailyPace / 5) * 100);
                 updateText('gh-pace-label', `${dailyPace.toFixed(1)} / day`);
                 updateText('gh-pace-pct', `${Math.round(pacePercent)}%`);
                 updateWidth('gh-pace-bar', pacePercent);
-                updateText('gh-updated', `Updated: ${nowLabel()}`);
 
                 const repoListEl = document.getElementById('gh-repo-list');
                 if (repoListEl) {
-                    const topRepos = Array.from(repoCommitMap.entries())
-                        .sort((a, b) => b[1] - a[1])
-                        .slice(0, 5);
-
+                    const topRepos = Array.from(repoCommitMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 5);
+                    repoListEl.innerHTML = '';
                     if (topRepos.length === 0) {
-                        repoListEl.innerHTML = '<li class="gh-repo-item"><span class="gh-repo-name">No recent push activity</span><span class="gh-repo-count">0</span></li>';
-                    } else {
-                        repoListEl.innerHTML = topRepos.map(([fullName, count]) => {
-                            const repoShort = fullName.includes('/') ? fullName.split('/').pop() : fullName;
-                            return `<li class="gh-repo-item"><span class="gh-repo-name">${repoShort}</span><span class="gh-repo-count">${count}</span></li>`;
-                        }).join('');
+                        repoListEl.innerHTML = '<li class="gh-repo-item"><span class="gh-repo-name">No public commits in the last 30 days</span><span class="gh-repo-count">0</span></li>';
                     }
+                    topRepos.forEach(([fullName, count]) => {
+                        const li = document.createElement('li');
+                        li.className = 'gh-repo-item';
+                        const link = document.createElement('a');
+                        link.className = 'gh-repo-name';
+                        link.href = `https://github.com/${fullName}`;
+                        link.target = '_blank';
+                        link.rel = 'noreferrer';
+                        link.textContent = fullName.split('/').pop();
+                        const val = document.createElement('span');
+                        val.className = 'gh-repo-count';
+                        val.textContent = `${count} commit${count === 1 ? '' : 's'}`;
+                        li.append(link, val);
+                        repoListEl.appendChild(li);
+                    });
                 }
-            } catch (error) {
+            } else {
                 updateText('gh-commits-30', '--');
                 updateText('gh-active-repos', '--');
-                updateText('gh-public-repos', '--');
-                updateText('gh-name', `@${githubUser}`);
-                updateText('gh-followers', '--');
-                updateText('gh-following', '--');
-                updateText('gh-language', 'Language: --');
-                updateText('gh-pace-label', '-- / day');
-                updateText('gh-pace-pct', '--%');
-                updateWidth('gh-pace-bar', 0);
-                updateText('github-status', 'Live data unavailable right now.');
-                updateText('gh-updated', 'Updated: --');
-                const repoListEl = document.getElementById('gh-repo-list');
-                if (repoListEl) {
-                    repoListEl.innerHTML = '<li class="gh-repo-item"><span class="gh-repo-name">Could not load repositories</span><span class="gh-repo-count">--</span></li>';
-                }
             }
+
+            // Contribution calendar (last 12 months)
+            if (calendar && Array.isArray(calendar.contributions)) {
+                const yearTotal = calendar.total && calendar.total.lastYear != null ? calendar.total.lastYear : null;
+                updateText('gh-contrib-year', formatNumber(yearTotal));
+                drawContributionHeatmap(calendar.contributions);
+            } else {
+                updateText('gh-contrib-year', '--');
+                const wrap = document.getElementById('gh-heatmap');
+                if (wrap) wrap.innerHTML = '<p class="tracking-note">Contribution calendar unavailable right now.</p>';
+            }
+
+            updateText('github-status', `Live public activity for @${githubUser}`);
+            updateText('gh-updated', `Updated: ${nowLabel()}`);
+        };
+
+        const drawContributionHeatmap = (days) => {
+            const wrap = document.getElementById('gh-heatmap');
+            if (!wrap || !days.length) return;
+            const today = new Date().toISOString().slice(0, 10);
+            const list = days.filter((d) => d.date <= today);
+            const cell = 11, gap = 3, step = cell + gap, top = 16, left = 26;
+            const firstDow = new Date(list[0].date + 'T00:00:00Z').getUTCDay();
+            const weeks = Math.ceil((list.length + firstDow) / 7);
+            const width = left + weeks * step;
+            const height = top + 7 * step;
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            let svg = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="GitHub contributions in the last year">`;
+            ['Mon', 'Wed', 'Fri'].forEach((label, i) => {
+                svg += `<text class="gh-hm-label" x="0" y="${top + (i * 2 + 1) * step + cell - 2}">${label}</text>`;
+            });
+            let lastMonth = -1;
+            let lastLabelWeek = -99;
+            list.forEach((d, i) => {
+                const idx = i + firstDow;
+                const w = Math.floor(idx / 7), dow = idx % 7;
+                const date = new Date(d.date + 'T00:00:00Z');
+                if (dow === 0 && date.getUTCMonth() !== lastMonth) {
+                    lastMonth = date.getUTCMonth();
+                    // Skip a label that would collide with the previous one
+                    if (w - lastLabelWeek >= 3 && w < weeks - 1) {
+                        lastLabelWeek = w;
+                        svg += `<text class="gh-hm-label" x="${left + w * step}" y="10">${months[lastMonth]}</text>`;
+                    }
+                }
+                const level = Math.max(0, Math.min(4, d.level || 0));
+                svg += `<rect class="gh-hm-cell lvl-${level}" x="${left + w * step}" y="${top + dow * step}" width="${cell}" height="${cell}" rx="2"><title>${d.count} contribution${d.count === 1 ? '' : 's'} on ${d.date}</title></rect>`;
+            });
+            svg += '</svg>';
+            wrap.innerHTML = svg;
         };
 
         const initLeetCodeTracking = async () => {
             const lcProfileLink = document.getElementById('lc-profile-link');
             if (lcProfileLink) lcProfileLink.href = `https://leetcode.com/u/${leetcodeUser}/`;
+            const base = `https://leetcode-api-pied.vercel.app/user/${encodeURIComponent(leetcodeUser)}`;
 
-            try {
-                // Primary source requested by user: noworneverev/leetcode-api
-                const data = await fetchJSON(`https://leetcode-api-pied.vercel.app/user/${leetcodeUser}`);
+            const [userRes, contestRes] = await Promise.allSettled([
+                fetchJSON(base),
+                fetchJSON(`${base}/contests`)
+            ]);
+            const user = userRes.status === 'fulfilled' ? userRes.value : null;
+            const contest = contestRes.status === 'fulfilled' ? contestRes.value : null;
 
-                const profile = data && data.profile ? data.profile : {};
-                const totals = data && data.totals ? data.totals : {};
-                const solved = data && data.solved ? data.solved : {};
-                const stats = data && data.stats ? data.stats : {};
-
-                const easySolved = (
-                    solved.easy != null ? solved.easy :
-                    stats.easySolved != null ? stats.easySolved :
-                    data.easySolved != null ? data.easySolved :
-                    '--'
-                );
-                const mediumSolved = (
-                    solved.medium != null ? solved.medium :
-                    stats.mediumSolved != null ? stats.mediumSolved :
-                    data.mediumSolved != null ? data.mediumSolved :
-                    '--'
-                );
-                const hardSolved = (
-                    solved.hard != null ? solved.hard :
-                    stats.hardSolved != null ? stats.hardSolved :
-                    data.hardSolved != null ? data.hardSolved :
-                    '--'
-                );
-                const totalSolved = (
-                    solved.total != null ? solved.total :
-                    stats.totalSolved != null ? stats.totalSolved :
-                    data.totalSolved != null ? data.totalSolved :
-                    (asNumber(easySolved) + asNumber(mediumSolved) + asNumber(hardSolved))
-                );
-                const easyTotal = asNumber(
-                    totals.easy != null ? totals.easy :
-                    stats.totalEasy != null ? stats.totalEasy :
-                    data.totalEasy
-                );
-                const mediumTotal = asNumber(
-                    totals.medium != null ? totals.medium :
-                    stats.totalMedium != null ? stats.totalMedium :
-                    data.totalMedium
-                );
-                const hardTotal = asNumber(
-                    totals.hard != null ? totals.hard :
-                    stats.totalHard != null ? stats.totalHard :
-                    data.totalHard
-                );
-                const rawAcceptance = (
-                    profile.acceptanceRate != null ? profile.acceptanceRate :
-                    stats.acceptanceRate != null ? stats.acceptanceRate :
-                    data.acceptanceRate
-                );
-                const acceptanceRate = (rawAcceptance != null && rawAcceptance !== '')
-                    ? `${rawAcceptance}%`
-                    : '--';
-                const ranking = (
-                    profile.ranking != null ? profile.ranking :
-                    stats.ranking != null ? stats.ranking :
-                    data.ranking
-                );
-
-                const easySolvedNum = asNumber(easySolved);
-                const mediumSolvedNum = asNumber(mediumSolved);
-                const hardSolvedNum = asNumber(hardSolved);
-
-                const easyPct = easyTotal > 0 ? (easySolvedNum / easyTotal) * 100 : 0;
-                const mediumPct = mediumTotal > 0 ? (mediumSolvedNum / mediumTotal) * 100 : 0;
-                const hardPct = hardTotal > 0 ? (hardSolvedNum / hardTotal) * 100 : 0;
-
-                updateText('lc-total', formatNumber(totalSolved));
-                updateText('lc-acceptance', acceptanceRate);
-                updateText('lc-ranking', formatNumber(ranking));
-                updateText('lc-easy-label', `${formatNumber(easySolvedNum)}${easyTotal > 0 ? ` / ${formatNumber(easyTotal)}` : ''}`);
-                updateText('lc-medium-label', `${formatNumber(mediumSolvedNum)}${mediumTotal > 0 ? ` / ${formatNumber(mediumTotal)}` : ''}`);
-                updateText('lc-hard-label', `${formatNumber(hardSolvedNum)}${hardTotal > 0 ? ` / ${formatNumber(hardTotal)}` : ''}`);
-                updateText('lc-easy-pct', `${Math.round(easyPct)}%`);
-                updateText('lc-medium-pct', `${Math.round(mediumPct)}%`);
-                updateText('lc-hard-pct', `${Math.round(hardPct)}%`);
-                updateWidth('lc-easy-bar', easyPct);
-                updateWidth('lc-medium-bar', mediumPct);
-                updateWidth('lc-hard-bar', hardPct);
-                updateText('leetcode-status', `Live data for @${leetcodeUser}`);
-                updateText('lc-updated', `Updated: ${nowLabel()}`);
-            } catch (error) {
-                updateText('lc-total', '--');
-                updateText('lc-acceptance', '--');
-                updateText('lc-ranking', '--');
-                updateText('lc-easy-label', '--');
-                updateText('lc-medium-label', '--');
-                updateText('lc-hard-label', '--');
-                updateText('lc-easy-pct', '--%');
-                updateText('lc-medium-pct', '--%');
-                updateText('lc-hard-pct', '--%');
-                updateWidth('lc-easy-bar', 0);
-                updateWidth('lc-medium-bar', 0);
-                updateWidth('lc-hard-bar', 0);
-                updateText('leetcode-status', 'Live data unavailable right now.');
-                updateText('lc-updated', 'Updated: --');
+            if (!user && !contest) {
+                updateText('leetcode-status', 'Could not reach LeetCode right now; showing saved numbers.');
+                const list = document.getElementById('lc-recent');
+                if (list) list.innerHTML = '<li class="gh-repo-item"><span class="gh-repo-name">Open the profile for contest history</span><span class="gh-repo-count">—</span></li>';
+                return;
             }
+
+            // Profile + solved counts
+            if (user) {
+                const profile = user.profile || {};
+                const avatar = document.getElementById('lc-avatar');
+                if (avatar && profile.userAvatar) avatar.src = profile.userAvatar;
+                if (profile.ranking != null) updateText('lc-global-rank', `Problem-solving rank #${formatNumber(profile.ranking)}`);
+
+                const ac = (user.submitStats && user.submitStats.acSubmissionNum) || [];
+                const all = (user.submitStats && user.submitStats.totalSubmissionNum) || [];
+                const pick = (arr, diff) => (arr.find((x) => x.difficulty === diff) || {});
+                const solved = asNumber(pick(ac, 'All').count);
+                updateText('lc-solved', formatNumber(solved));
+
+                ['Easy', 'Medium', 'Hard'].forEach((diff) => {
+                    const key = diff.toLowerCase();
+                    const n = asNumber(pick(ac, diff).count);
+                    updateText(`lc-${key}-label`, formatNumber(n));
+                    updateWidth(`lc-${key}-bar`, solved > 0 ? (n / solved) * 100 : 0);
+                    updateText(`lc-${key}-pct`, solved > 0 ? `${Math.round((n / solved) * 100)}%` : '--');
+                });
+
+                const acSubs = asNumber(pick(ac, 'All').submissions);
+                const totalSubs = asNumber(pick(all, 'All').submissions);
+                if (totalSubs > 0) updateText('lc-acceptance', `${((acSubs / totalSubs) * 100).toFixed(1)}% acceptance`);
+
+                if (user.contestBadge && user.contestBadge.name) updateText('lc-badge', user.contestBadge.name);
+            }
+
+            // Contest rating + history
+            if (contest && contest.userContestRanking) {
+                const r = contest.userContestRanking;
+                updateText('lc-rating', r.rating != null ? Math.round(r.rating).toLocaleString() : '--');
+                updateText('lc-contests', formatNumber(r.attendedContestsCount));
+                if (r.topPercentage != null) {
+                    updateText('lc-top', `Top ${r.topPercentage}%`);
+                }
+                if (r.badge && r.badge.name) updateText('lc-badge', r.badge.name);
+                if (r.globalRanking != null) {
+                    updateText('lc-contest-rank', `Contest rank #${formatNumber(r.globalRanking)} of ${formatNumber(r.totalParticipants)}`);
+                }
+
+                const hist = (contest.userContestRankingHistory || []).filter((h) => h.attended);
+                drawLeetCodeChart(hist);
+
+                const list = document.getElementById('lc-recent');
+                if (list) {
+                    list.innerHTML = '';
+                    hist.slice(-4).reverse().forEach((h, i, arr) => {
+                        const li = document.createElement('li');
+                        li.className = 'gh-repo-item';
+                        const name = document.createElement('span');
+                        name.className = 'gh-repo-name';
+                        name.textContent = h.contest.title;
+                        name.title = `${h.contest.title} · rank ${formatNumber(h.ranking)} · ${h.problemsSolved}/${h.totalProblems} solved`;
+                        const val = document.createElement('span');
+                        val.className = 'gh-repo-count';
+                        val.textContent = `#${formatNumber(h.ranking)} · ${h.problemsSolved}/${h.totalProblems}`;
+                        li.append(name, val);
+                        list.appendChild(li);
+                    });
+                }
+            }
+
+            updateText('leetcode-status', `Live data for @${leetcodeUser}`);
+        };
+
+        const drawLeetCodeChart = (hist) => {
+            const svg = document.getElementById('lc-chart');
+            if (!svg || hist.length < 2) return;
+            const W = 600, H = 160, pad = 8;
+            const ratings = hist.map((h) => h.rating);
+            const lo = Math.floor((Math.min(...ratings) - 100) / 100) * 100;
+            const hi = Math.ceil((Math.max(...ratings) + 100) / 100) * 100;
+            const y = (v) => H - pad - ((v - lo) / (hi - lo)) * (H - 2 * pad);
+            const x = (i) => pad + (i / (hist.length - 1)) * (W - 2 * pad);
+            let out = '';
+            // LeetCode badge thresholds: Knight (~1850), Guardian (~2200)
+            [[1850, 'Knight'], [2200, 'Guardian']].forEach(([v, label]) => {
+                if (v <= lo || v >= hi) return;
+                out += `<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="lc-threshold" vector-effect="non-scaling-stroke"/>`;
+                out += `<text x="${W - 4}" y="${y(v) - 4}" text-anchor="end" class="lc-threshold-label">${label}</text>`;
+            });
+            const pts = hist.map((h, i) => `${x(i).toFixed(1)},${y(h.rating).toFixed(1)}`).join(' ');
+            out += `<polygon points="${x(0)},${H} ${pts} ${x(hist.length - 1)},${H}" class="lc-area"/>`;
+            out += `<polyline points="${pts}" fill="none" stroke="#ffa116" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+            hist.forEach((h, i) => {
+                out += `<circle cx="${x(i)}" cy="${y(h.rating)}" r="3" fill="#ffa116"><title>${h.contest.title}: ${Math.round(h.rating)}</title></circle>`;
+            });
+            svg.innerHTML = out;
         };
 
         initGitHubTracking();
-        const leetCardImage = document.getElementById('leetcode-card-image');
-        if (!leetCardImage) {
-            initLeetCodeTracking();
-        }
+        initLeetCodeTracking();
     }
 
     initVisitorTracking();

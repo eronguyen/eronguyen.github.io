@@ -11,7 +11,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="css/styles.css">
 
@@ -422,7 +422,7 @@
   <nav class="navbar">
     <div class="nav-container">
       <a href="./" class="logo text-gradient" style="display: flex; align-items: center; gap: 0.8rem;">
-        <img src="images/me.png" alt="Hai"
+        <img src="images/me-160.png" alt="E-Ro"
             style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover;"
             onerror="this.style.display='none'">
         <span style="font-size: 1.1rem; text-transform: none; letter-spacing: 0;">E-Ro Nguyen</span>
@@ -469,6 +469,7 @@
 
       <div class="filter-group" id="typeFilter">
         <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="ECCV">ECCV</button>
         <button class="filter-btn" data-filter="CVPR">CVPR</button>
         <button class="filter-btn" data-filter="WACV">WACV</button>
         <button class="filter-btn" data-filter="arXiv">arXiv</button>
@@ -489,6 +490,31 @@
 
       <div class="research-grid" id="researchGrid">
         <div class="year-divider" data-year="2026"><span class="year-label">2026</span></div>
+        <article class="research-item" data-type="arXiv" data-year="2026" data-image="SMILE.png" data-authors="Jongwoo Park|E-Ro Nguyen|Kanchana Ranasinghe|Cristina Mata|Xiang Li|Michael S. Ryoo" data-text="smile smooth motion for improved long-horizon vla execution vision-language-action b-spline jongwoo park e-ro nguyen kanchana ranasinghe cristina mata xiang li michael ryoo arxiv 2026 robotics">
+          <div class="res-head">
+            <h3 class="res-title">SMILE: Smooth Motion for Improved Long-Horizon VLA Execution</h3>
+            <span class="res-badge">arXiv 2026</span>
+          </div>
+          <p class="res-authors">Jongwoo Park, <strong>E-Ro Nguyen</strong>, Kanchana Ranasinghe, Cristina Mata, Xiang Li, Michael S. Ryoo</p>
+          <p class="res-desc">SMILE has VLA models predict B-spline coefficients that decode into smooth action chunks, enabling longer execution horizons with better accuracy and faster amortized inference.</p>
+          <div class="res-links">
+            <a class="res-link primary" href="https://arxiv.org/abs/2608.29432" target="_blank" rel="noreferrer"><i class="fas fa-file-alt"></i>Paper</a>
+            <a class="res-link" href="https://jongwoopark7978.github.io/smilevla/" target="_blank" rel="noreferrer"><i class="fas fa-globe"></i>Project</a>
+          </div>
+        </article>
+        <article class="research-item" data-type="ECCV" data-year="2026" data-image="CREX.png" data-authors="Kostas Triaridis*|Panagiotis Kaliosis*|E-Ro Nguyen|Jingyi Xu|Dimitris Samaras|Hieu Le" data-text="what is the right embedding space for contrastive learning in referring expression counting improving contrastive learning kostas triaridis panagiotis kaliosis e-ro nguyen jingyi xu dimitris samaras hieu le eccv 2026 c-rex crex">
+          <div class="res-head">
+            <h3 class="res-title">What Is the Right Embedding Space for Contrastive Learning in Referring Expression Counting?</h3>
+            <span class="res-badge">ECCV 2026</span>
+          </div>
+          <p class="res-authors">Kostas Triaridis*, Panagiotis Kaliosis*, <strong>E-Ro Nguyen</strong>, Jingyi Xu, Dimitris Samaras, Hieu Le</p>
+          <p class="res-desc">C-REX performs supervised contrastive learning entirely in the visual embedding space, a plug-in that improves referring expression counting across REC architectures.</p>
+          <div class="res-links">
+            <a class="res-link primary" href="https://arxiv.org/pdf/2505.22850" target="_blank" rel="noreferrer"><i class="fas fa-file-alt"></i>Paper</a>
+            <a class="res-link" href="https://cvlab-stonybrook.github.io/C-REX/" target="_blank" rel="noreferrer"><i class="fas fa-globe"></i>Project</a>
+            <a class="res-link" href="https://github.com/cvlab-stonybrook/C-REX" target="_blank" rel="noreferrer"><i class="fab fa-github"></i>Code</a>
+          </div>
+        </article>
         <article class="research-item" data-type="CVPRW" data-year="2026" data-image="InstAlign.png" data-authors="E-Ro Nguyen|Hieu Le|Dimitris Samaras|Michael S. Ryoo" data-text="instance-aware generalized referring expression segmentation e-ro nguyen hieu le dimitris samaras michael ryoo arxiv 2025 instalign">
           <div class="res-head">
             <h3 class="res-title">Phrase-Instance Alignment for Generalized Referring Segmentation</h3>
@@ -519,19 +545,6 @@
         <div class="year-divider" data-year="2025"><span class="year-label">2025</span></div>
         
 
-        <article class="research-item" data-type="arXiv" data-year="2025" data-image="CREX.png" data-authors="Kostas Triaridis|Panagiotis Kaliosis|E-Ro Nguyen|Jingyi Xu|Hieu Le|Dimitris Samaras" data-text="improving contrastive learning for referring expression counting kostas triaridis panagiotis kaliosis e-ro nguyen jingyi xu hieu le dimitris samaras arxiv 2025 crex">
-          <div class="res-head">
-            <h3 class="res-title">Improving Contrastive Learning for Referring Expression Counting</h3>
-            <span class="res-badge">arXiv 2025</span>
-          </div>
-          <p class="res-authors">Kostas Triaridis, Panagiotis Kaliosis, <strong>E-Ro Nguyen</strong>, Jingyi Xu, Hieu Le, Dimitris Samaras</p>
-          <p class="res-desc">Improves counting performance under referring-language supervision via stronger contrastive representation learning.</p>
-          <div class="res-links">
-            <a class="res-link primary" href="https://arxiv.org/pdf/2505.22850" target="_blank" rel="noreferrer"><i class="fas fa-file-alt"></i>Paper</a>
-            <a class="res-link" href="https://eronguyen.me/" target="_blank" rel="noreferrer"><i class="fas fa-globe"></i>Project</a>
-            <a class="res-link" href="https://github.com/nero1342/" target="_blank" rel="noreferrer"><i class="fab fa-github"></i>Code</a>
-          </div>
-        </article>
 
         <article class="research-item" data-type="arXiv" data-year="2025" data-image="LangToMo.png" data-authors="Kanchana Ranasinghe|Xiang Li|E-Ro Nguyen|Cristina Mata|Jongwoo Park|Michael S. Ryoo" data-text="pixel motion as universal representation for robot control kanchana ranasinghe xiang li e-ro nguyen cristina mata jongwoo park michael ryoo arxiv 2025 langtomo">
           <div class="res-head">

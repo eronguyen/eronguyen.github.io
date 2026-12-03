@@ -984,3 +984,338 @@ footer a {
         display: block;
     }
 }
+
+/* =====================================================================
+   Polish layer (style/polish)
+   One type system, solid readable cards, calmer motion, consistent
+   section headings and focus states across every page.
+   ===================================================================== */
+
+:root {
+    --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    --card-bg: rgba(255, 255, 255, 0.86);
+    --card-bg-hover: rgba(255, 255, 255, 0.95);
+    --card-border: rgba(15, 23, 42, 0.09);
+    --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -14px rgba(15, 23, 42, 0.14);
+    --card-shadow-hover: 0 2px 4px rgba(15, 23, 42, 0.05), 0 22px 44px -16px rgba(14, 165, 233, 0.28);
+    --chip-bg: rgba(14, 165, 233, 0.1);
+    --chip-text: #0369a1;
+    --radius-lg: 18px;
+}
+
+html[data-theme="dark"] {
+    --card-bg: rgba(15, 24, 42, 0.82);
+    --card-bg-hover: rgba(19, 30, 52, 0.9);
+    --card-border: rgba(148, 163, 184, 0.16);
+    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 40px -18px rgba(0, 0, 0, 0.6);
+    --card-shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.3), 0 24px 48px -18px rgba(56, 189, 248, 0.25);
+    --chip-bg: rgba(56, 189, 248, 0.14);
+    --chip-text: #7dd3fc;
+    --accent-blue: #38bdf8;
+    --accent-teal: #2dd4bf;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--nav-height) + 1rem);
+}
+
+body {
+    font-family: var(--font-main);
+    font-feature-settings: "cv11", "ss01";
+    text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4,
+.logo,
+.paper-card-title,
+.school-name {
+    font-family: var(--font-display);
+}
+
+p { text-wrap: pretty; }
+h1, h2, h3 { text-wrap: balance; }
+
+::selection {
+    background: rgba(14, 165, 233, 0.28);
+    color: inherit;
+}
+
+/* Keyboard focus that is visible but not noisy */
+:focus-visible {
+    outline: 2px solid var(--accent-blue);
+    outline-offset: 3px;
+    border-radius: 6px;
+}
+
+a:hover { text-decoration: none; }
+
+main p a,
+.news-text a {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--accent-blue) 35%, transparent);
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+}
+
+main p a:hover,
+.news-text a:hover {
+    text-decoration-color: currentColor;
+}
+
+/* Thin themed scrollbar */
+html { scrollbar-color: color-mix(in srgb, var(--text-muted) 45%, transparent) transparent; }
+
+/* ----- Navigation ----- */
+.navbar { height: 68px; }
+:root { --nav-height: 68px; }
+
+.navbar.scrolled {
+    box-shadow: 0 6px 24px -12px rgba(0, 0, 0, 0.25);
+}
+
+.nav-links { gap: 0.35rem; }
+
+.nav-links a {
+    padding: 0.45rem 0.8rem;
+    border-radius: 999px;
+    font-weight: 500;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.nav-links a::after { display: none; }
+
+.nav-links a:hover {
+    color: var(--text-primary);
+    background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+}
+
+.nav-links a.active {
+    color: var(--chip-text);
+    background: var(--chip-bg);
+}
+
+.theme-toggle {
+    font-weight: 500;
+    border-color: var(--card-border);
+}
+
+/* ----- Page enter: quicker and subtler ----- */
+main {
+    transform: translateY(6px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+main > * { transform: translateY(10px); }
+
+body.page-ready main > * {
+    animation-duration: 0.45s;
+}
+
+body.page-ready main > *:nth-child(1) { animation-delay: 0.03s; }
+body.page-ready main > *:nth-child(2) { animation-delay: 0.08s; }
+body.page-ready main > *:nth-child(3) { animation-delay: 0.13s; }
+body.page-ready main > *:nth-child(4) { animation-delay: 0.18s; }
+body.page-ready main > *:nth-child(5) { animation-delay: 0.23s; }
+body.page-ready main > *:nth-child(6) { animation-delay: 0.28s; }
+
+.reveal {
+    transform: translateY(16px);
+    transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Softer ambient glow */
+body::before, body::after { opacity: 0.22; }
+html[data-theme="dark"] body::before { opacity: 0.28; }
+html[data-theme="dark"] body::after { opacity: 0.24; }
+
+/* ----- Section headings (homepage) ----- */
+.section { margin-bottom: 5rem; }
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1.65rem;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.4rem;
+}
+
+.section-title::before {
+    content: "";
+    width: 6px;
+    height: 1.15em;
+    border-radius: 3px;
+    background: linear-gradient(180deg, var(--accent-blue), var(--accent-teal));
+    flex: 0 0 auto;
+}
+
+.section-title::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--card-border), transparent);
+    margin-left: 0.5rem;
+}
+
+/* ----- Cards: solid enough to read over particles ----- */
+.glass-card,
+.education-card,
+.paper-card,
+.news-board,
+.hero-visitor-card,
+.research-item,
+.award-item {
+    background: var(--card-bg) !important;
+    border: 1px solid var(--card-border) !important;
+    box-shadow: var(--card-shadow) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+.glass-card { padding: 2rem; }
+
+.glass-card:hover,
+.education-card:hover,
+.paper-card:hover,
+.research-item:hover,
+.award-item:hover {
+    background: var(--card-bg-hover) !important;
+    box-shadow: var(--card-shadow-hover) !important;
+    border-color: color-mix(in srgb, var(--accent-blue) 35%, transparent) !important;
+}
+
+.glass-card:hover { transform: none; }
+
+.paper-card {
+    border-radius: var(--radius-lg);
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.paper-card:hover { transform: translateY(-4px); }
+.paper-card::before { display: none; }
+
+.paper-card-image {
+    background: #ffffff;
+    border-bottom: 1px solid var(--card-border);
+}
+
+.paper-card-text { padding: 1.4rem 1.5rem 1.5rem; }
+
+.paper-card-title {
+    -webkit-text-fill-color: currentColor;
+    background: none;
+    color: var(--text-primary);
+    font-size: 1.12rem;
+    transition: color 0.2s ease;
+}
+
+.paper-card-title:hover { color: var(--accent-blue); opacity: 1; }
+
+.paper-card-actions { justify-content: flex-start; margin-top: auto; padding-top: 1rem; }
+
+.paper-card-btn,
+.visit-btn {
+    background: var(--chip-bg);
+    border: 1px solid transparent;
+    color: var(--chip-text);
+    border-radius: 999px;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.paper-card-btn:hover,
+.visit-btn:hover {
+    background: var(--accent-blue);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+}
+
+html[data-theme="dark"] .paper-card-btn:hover,
+html[data-theme="dark"] .visit-btn:hover {
+    color: #04121f;
+}
+
+.badge {
+    top: 12px;
+    left: 12px;
+    padding: 4px 10px;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    background: rgba(15, 23, 42, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+/* ----- Education / experience timeline ----- */
+.education-card { border-radius: var(--radius-lg); }
+
+.education-card-header {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--accent-blue) 10%, transparent), transparent);
+    border-bottom: 1px solid var(--card-border);
+}
+
+.date-badge {
+    background: var(--chip-bg);
+    color: var(--chip-text);
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.timeline-logo {
+    background: #ffffff;
+    border: 1px solid var(--card-border);
+    box-shadow: var(--card-shadow);
+}
+
+.education-timeline::before { opacity: 0.45; }
+
+/* ----- Footer ----- */
+footer {
+    border-top: 1px solid var(--card-border);
+    padding: 2.5rem 2rem;
+    font-size: 0.85rem;
+    line-height: 1.8;
+}
+
+footer a:hover { color: var(--accent-blue); }
+
+/* ----- Mobile nav ----- */
+@media (max-width: 768px) {
+    .nav-links {
+        background: var(--card-bg-hover);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        padding: 1rem;
+        gap: 0.25rem;
+    }
+
+    .nav-links a { display: block; padding: 0.7rem 1rem; }
+
+    .section { margin-bottom: 3.5rem; }
+    .glass-card { padding: 1.35rem; }
+}
+
+/* ----- Respect reduced-motion preferences ----- */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .hero-particles { display: none; }
+}
+
+/* Plain CTA chip (e.g. Email) readable in both themes */
+.cta-chip:not(.cta-cv):not(.cta-scholar):not(.cta-github):not(.cta-linkedin):not(.cta-codeforces) {
+    background: var(--card-bg);
+    color: var(--text-primary);
+    border-color: var(--card-border);
+}
